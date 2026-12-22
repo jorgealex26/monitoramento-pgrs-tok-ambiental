@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tok Ambiental | Sistema de Monitoramento PGRS e Auditoria de KPIs</title>
+  <style>
+    :root {
+      --primary: #0f3d3e;
+      --primary-light: #1a5f63;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --slate: #1e293b;
+      --muted: #64748b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--slate); line-height: 1.45; padding-bottom: 3rem; }
+    header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; padding: 1.6rem 1.25rem 2.4rem; }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .brand-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+    .brand-tag { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    header h1 { font-size: 1.45rem; }
+    header p { font-size: 0.88rem; opacity: 0.9; }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: 1020px; margin: -1.35rem auto 1.25rem; padding: 0 0.75rem; }
+    .tab-btn { background: var(--card); color: var(--slate); border: 1px solid var(--border); padding: 0.65rem 1.1rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.88rem; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card { background: var(--card); border-radius: 0.75rem; padding: 1.25rem; border: 1px solid var(--border); margin: 0 auto 1rem; max-width: 1020px; }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 0.45rem; margin-bottom: 0.9rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; }
+    .field label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 0.25rem; text-transform: uppercase; }
+    .field input, .field select { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 0.45rem; font-size: 0.88rem; background: #fff; }
+
+    .score-bar {
+      background: var(--card); border-radius: 0.75rem; padding: 0.9rem 1.25rem;
+      margin: 0 auto 1rem; max-width: 1020px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06); border: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; align-items: center;
+      position: sticky; top: 8px; z-index: 20;
+    }
+    .score-box { text-align: center; }
+    .score-lbl { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .score-val { font-size: 1.45rem; font-weight: 800; color: var(--primary); }
+    .score-val.ok { color: #059669; }
+    .score-val.alert { color: #d97706; }
+    .score-val.bad { color: #dc2626; }
+
+    .check-item { border-bottom: 1px solid #e2e8f0; padding: 0.85rem 0; }
+    .check-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .item-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+    .item-info { flex: 1; min-width: 240px; }
+    .item-code { display: inline-block; background: #e2e8f0; color: var(--primary); font-weight: 700; font-size: 0.76rem; padding: 0.12rem 0.45rem; border-radius: 4px; margin-right: 0.4rem; }
+    .item-name { font-weight: 700; font-size: 0.92rem; color: var(--slate); }
+    .item-desc { font-size: 0.83rem; color: var(--muted); margin-top: 0.2rem; }
+    .radio-group { display: flex; gap: 0.4rem; flex-shrink: 0; }
+    .radio-btn { cursor: pointer; }
+    .radio-btn input { display: none; }
+    .radio-btn span { display: inline-block; padding: 0.42rem 0.75rem; border-radius: 0.4rem; border: 1px solid var(--border); font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    .radio-btn input[value="C"]:checked + span { background: #10b981; color: #fff; border-color: #10b981; }
+    .radio-btn input[value="NC"]:checked + span { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .radio-btn input[value="NA"]:checked + span { background: #64748b; color: #fff; border-color: #64748b; }
+    .obs-input { width: 100%; margin-top: 0.55rem; padding: 0.45rem 0.65rem; border: 1px dashed #cbd5e1; border-radius: 0.4rem; font-size: 0.82rem; background: #f8fafc; }
+    .obs-input.nc-highlight { border: 1.5px solid #ef4444; background: #fef2f2; }
+
+    .kpi-result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .kpi-box { background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 0.5rem; padding: 1rem; }
+    .kpi-box.ok { border-left-color: #10b981; }
+    .kpi-box.warn { border-left-color: #f59e0b; }
+    .kpi-box.bad { border-left-color: #ef4444; }
+    .kpi-box h4 { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); margin-bottom: 0.3rem; }
+    .kpi-box .big { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .kpi-box p { font-size: 0.8rem; color: var(--slate); margin-top: 0.25rem; }
+
+    .actions { max-width: 1020px; margin: 1.25rem auto; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .btn { flex: 1; min-width: 200px; padding: 0.8rem 1rem; border: none; border-radius: 0.5rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: center; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-whatsapp { background: #16a34a; color: #fff; }
+    .btn-reset { background: #e2e8f0; color: var(--slate); flex: 0 1 auto; }
+
+    @media print {
+      .nav-tabs, .actions, .btn-reset, .no-print { display: none !important; }
+      .score-bar { position: static; box-shadow: none; }
+      body { background: #fff; padding: 0; }
+      .card { break-inside: avoid; border: 1px solid #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand-row">
+        <span class="brand-tag">TOK AMBIENTAL • AUDITORIA E MONITORAMENTO PGRS</span>
+        <span class="brand-tag">RT: Jorge Alexandre Silva • CRQ-12 nº 12.201.553</span>
+      </div>
+      <h1>Plataforma de Vistoria Operacional &amp; Indicadores (KPIs)</h1>
+      <p>Gestão de Resíduos Sólidos (ABNT NBR 17100-1:2023 • Lei DF nº 5.610/2016 • SINIR)</p>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="mudarAba('aba-checklist', this)">1. Checklist de Vistoria in loco</button>
+    <button class="tab-btn" onclick="mudarAba('aba-kpis', this)">2. Apuração Trimestral de KPIs (DMR)</button>
+  </div>
+
+  <div class="container" style="padding: 0 0.75rem;">
+    <div class="card">
+      <div class="card-title">Seleção e Identificação do Empreendimento Auditado</div>
+      <div class="form-grid">
+        <div class="field no-print">
+          <label>Cliente Cadastrado (Preenchimento Rápido)</label>
+          <select id="sel-cliente" onchange="carregarCliente()">
+            <option value="cnp">Condomínio do Edifício Sede CNP Brasil</option>
+            <option value="villamall">Condomínio do Edifício Villa Mall (Águas Claras)</option>
+            <option value="custom">Outro Empreendimento (Digitar Manualmente)</option>
+          </select>
+        </div>
+        <div class="field"><label>Razão Social / Condomínio</label><input type="text" id="cli-nome" value="Condomínio do Edifício Sede CNP Brasil" /></div>
+        <div class="field"><label>CNPJ</label><input type="text" id="cli-cnpj" value="23.244.463/0001-02" /></div>
+        <div class="field"><label>Gestor / Acompanhante</label><input type="text" id="cli-gestor" value="Valquíria Oliveira / Renato Mendes" /></div>
+        <div class="field"><label>Unidades Ativas (Rateio Dec. 37.568)</label><input type="number" id="cli-unid" value="21" oninput="calcularKPIs()" /></div>
+        <div class="field"><label>Data da Auditoria</label><input type="date" id="cli-data" /></div>
+      </div>
+    </div>
+    <!-- ABA 1: CHECKLIST DE VISTORIA -->
+    <div id="aba-checklist" class="tab-panel active">
+      <div class="score-bar">
+        <div class="score-box"><div class="score-lbl">Conformidade Geral</div><div class="score-val" id="kpi-score">0%</div></div>
+        <div class="score-box"><div class="score-lbl">Conformes (C)</div><div class="score-val ok" id="kpi-c">0</div></div>
+        <div class="score-box"><div class="score-lbl">Não Conformes (NC)</div><div class="score-val bad" id="kpi-nc">0</div></div>
+        <div class="score-box"><div class="score-lbl">Meta PGRS (KPI)</div><div class="score-val" style="font-size:1.05rem;">&ge; 90,0%</div></div>
+      </div>
+
+      <div class="field card" style="padding:0.9rem 1.25rem;">
+        <label>Tipo de Inspeção</label>
+        <select id="meta-tipo">
+          <option>Vistoria Quinzenal de Rotina</option>
+          <option>Vistoria Mensal Consolidada</option>
+          <option>Auditoria Trimestral (Sincronizada DMR)</option>
+          <option>Inspeção Extraordinária / Obra RCC</option>
+        </select>
+      </div>
+
+      <div id="checklist-container"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="window.print()">Salvar PDF / Imprimir Vistoria</button>
+        <button class="btn btn-whatsapp" onclick="enviarWhatsAppVistoria()">Enviar Vistoria via WhatsApp</button>
+        <button class="btn btn-reset" onclick="limparChecklist()">Limpar</button>
+      </div>
+    </div>
+
+    <!-- ABA 2: APURAÇÃO TRIMESTRAL DE KPIs -->
+    <div id="aba-kpis" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Lançamento de Dados do Período (Trimestral / Semestral)</div>
+        <div class="form-grid">
+          <div class="field"><label>Período de Referência</label><input type="text" id="kpi-periodo" value="1º Trimestre / 2027 (Jan–Mar)" /></div>
+          <div class="field"><label>Dias Úteis no Período</label><input type="number" id="kpi-dias" value="66" oninput="calcularKPIs()" /></div>
+          <div class="field"><label>Massa Total de Rejeitos (kg)</label><input type="number" id="kpi-rej" value="17787" oninput="calcularKPIs()" /></div>
+          <div class="field"><label>Massa Reciclável Expedida MTR (kg)</label><input type="number" id="kpi-rec-mtr" value="900" oninput="calcularKPIs()" /></div>
+          <div class="field"><label>Massa Reciclável Certificada CDF (kg)</label><input type="number" id="kpi-rec-cdf" value="900" oninput="calcularKPIs()" /></div>
+          <div class="field">
+            <label>Logística Reversa (Classe I)</label>
+            <select id="kpi-lr" onchange="calcularKPIs()">
+              <option value="Em dia (Coleta certificada realizada)">Em dia (Coleta certificada realizada)</option>
+              <option value="Em acumulação controlada (Dentro do prazo semestral)">Em acumulação controlada (Dentro do prazo)</option>
+              <option value="Pendente (Atraso na coleta certificada)">Pendente (Atraso na coleta certificada)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-result-grid">
+          <div class="kpi-box ok" id="box-kpi1">
+            <h4>KPI 1 • Conformidade MTR &times; CDF</h4>
+            <div class="big" id="res-kpi1">100,0%</div>
+            <p id="txt-kpi1">Meta: 100% baixado em até 10 dias</p>
+          </div>
+          <div class="kpi-box ok" id="box-kpi2">
+            <h4>KPI 2 • Taxa de Desvio de Aterro</h4>
+            <div class="big" id="res-kpi2">4,82%</div>
+            <p id="txt-kpi2">Média: 300,0 kg/mês (Meta: &ge; 5,0%)</p>
+          </div>
+          <div class="kpi-box ok" id="box-kpi3">
+            <h4>KPI 3 • Geração / Unidade-Dia</h4>
+            <div class="big" id="res-kpi3">36,67 L/dia</div>
+            <p id="txt-kpi3">Pequeno Gerador (69,4% abaixo de 120 L)</p>
+          </div>
+          <div class="kpi-box ok" id="box-kpi4">
+            <h4>KPI 4 • Logística Reversa Classe I</h4>
+            <div class="big" style="font-size:1.15rem;" id="res-kpi4">Em dia</div>
+            <p id="txt-kpi4">Meta: 2 coletas certificadas/ano</p>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:1rem;">
+          <label>Parecer Técnico do Auditor (RT)</label>
+          <input type="text" id="kpi-parecer" value="Operação em conformidade com a ABNT NBR 17100-1:2023 e Lei Distrital nº 5.610/2016." />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="window.print()">Salvar PDF / Imprimir Relatório de KPIs</button>
+        <button class="btn btn-whatsapp" onclick="enviarWhatsAppKPI()">Enviar KPIs via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const clientes = {
+      cnp: { nome: "Condomínio do Edifício Sede CNP Brasil", cnpj: "23.244.463/0001-02", gestor: "Valquíria Oliveira / Renato Mendes", unid: 21 },
+      villamall: { nome: "Condomínio do Edifício Villa Mall (Águas Claras)", cnpj: "00.000.000/0001-00", gestor: "Administração Predial Villa Mall", unid: 1 },
+      custom: { nome: "", cnpj: "", gestor: "", unid: 1 }
+    };
+
+    const blocos = [
+      { titulo: "Bloco 1 — Segregação na Fonte e Acondicionamento Primário", itens: [
+        { id: "1.1", nome: "Lajes, Copas e Áreas Comuns", desc: "Coletores seletivos (Verde Reciclável x Preto Indiferenciado) íntegros, tampados e identificados (CONAMA nº 275/2001)." },
+        { id: "1.2", nome: "Qualidade da Segregação na Fonte", desc: "Ausência de contaminação cruzada relevante (taxa de contaminação inferior a 5% nos sacos de recicláveis)." },
+        { id: "1.3", nome: "Padronização de Sacos", desc: "Uso correto de sacos azuis para recicláveis e pretos para indiferenciados, sem vazamentos (ABNT NBR 9191:2008)." }
+      ]},
+      { titulo: "Bloco 2 — Coleta Interna e Segurança Ocupacional", itens: [
+        { id: "2.1", nome: "Coleta Interna e Transbordo", desc: "Recolhimento nos turnos programados via elevador de serviço, sem acúmulo em corredores, lixeiras de andar ou shafts." },
+        { id: "2.2", nome: "EPIs da Equipe Operacional", desc: "Uso obrigatório de luvas nitrílicas, calçados fechados antiderrapantes e uniforme/avental operacional (NR-01 / NR-06)." }
+      ]},
+      { titulo: "Bloco 3 — Central de Resíduos", itens: [
+        { id: "3.1", nome: "Central de Resíduos (Estrutura e Baias)", desc: "Piso impermeável limpo, baias demarcadas e ausência de caixas ou materiais apoiados sobre as tampas (ABNT NBR 11174)." },
+        { id: "3.2", nome: "Contêineres de 1.000 L e 240 L", desc: "Contêineres íntegros, tampados e em conformidade cromática (verde para vidro; laranja exclusivo para Classe I)." },
+        { id: "3.3", nome: "Ventilação, Iluminação e Kit Ambiental", desc: "Área ventilada, iluminada e dotada de Kit de Mitigação Ambiental (absorventes sintéticos, bloqueador de ralo e EPIs)." },
+        { id: "3.4", nome: "Sinalização e Acesso Restrito", desc: "Placas verticais de identificação por classe visíveis, painel educativo afixado e acesso restrito a pessoal autorizado." }
+      ]},
+      { titulo: "Bloco 4 — Resíduos Perigosos e Logística Reversa (Classe I)", itens: [
+        { id: "4.1", nome: "Pilhas, Baterias e Eletroeletrônicos", desc: "Pilhas/baterias acondicionadas em bombona PEAD estanque com tampa e rótulo de risco Classe I (ABNT NBR 12235 / CONAMA 401)." },
+        { id: "4.2", nome: "Lâmpadas Fluorescentes / LED", desc: "Lâmpadas queimadas acondicionadas íntegras em caixas rígidas/protetoras dentro do contêiner laranja (Classe I)." }
+      ]},
+      { titulo: "Bloco 5 — Resíduos de Construção Civil (Obras e Reformas)", itens: [
+        { id: "5.1", nome: "Caçambas de RCC (Reformas)", desc: "Caçambas metálicas estanques, sinalizadas (ABNT NBR 14728), cobertas com lona e alocadas apenas em local autorizado." },
+        { id: "5.2", nome: "Proteção de Rotas de Fuga", desc: "Caçambas e materiais de obra posicionados sem obstruir rotas de emergência, hidrantes, extintores ou vagas operacionais." },
+        { id: "5.3", nome: "Segregação de RCC (Classes A–D)", desc: "Triagem na origem e armazenamento hermético de resíduos Classe D (tintas, solventes e embalagens contaminadas)." }
+      ]},
+      { titulo: "Bloco 6 — Rastreabilidade Documental (SINIR)", itens: [
+        { id: "6.1", nome: "Trava de Expedição (MTR / SINIR)", desc: "Emissão prévia e tempestiva de MTR no SINIR (com placa do veículo e código IBAMA correto) antes da saída de qualquer carga." },
+        { id: "6.2", nome: "Conciliação de CDFs (Prazo <= 10 dias)", desc: "Recebimento e arquivamento dos Certificados de Destinação Final (CDFs) no SINIR em até 10 dias (Portaria Conjunta DF nº 04/2021)." }
+      ]}
+    ];
+
+    document.getElementById('cli-data').valueAsDate = new Date();
+    const container = document.getElementById('checklist-container');
+
+    blocos.forEach(bloco => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const title = document.createElement('div');
+      title.className = 'card-title';
+      title.textContent = bloco.titulo;
+      card.appendChild(title);
+
+      bloco.itens.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'check-item';
+        const top = document.createElement('div');
+        top.className = 'item-top';
+        const info = document.createElement('div');
+        info.className = 'item-info';
+        info.innerHTML = `<span class="item-code">${item.id}</span><span class="item-name">${item.nome}</span><div class="item-desc">${item.desc}</div>`;
+        const grp = document.createElement('div');
+        grp.className = 'radio-group';
+        ['C', 'NC', 'NA'].forEach(val => {
+          const lbl = document.createElement('label');
+          lbl.className = 'radio-btn';
+          const inp = document.createElement('input');
+          inp.type = 'radio';
+          inp.name = 'st_' + item.id;
+          inp.value = val;
+          inp.onchange = recalcular;
+          const sp = document.createElement('span');
+          sp.textContent = val;
+          lbl.appendChild(inp);
+          lbl.appendChild(sp);
+          grp.appendChild(lbl);
+        });
+        const obs = document.createElement('input');
+        obs.type = 'text';
+        obs.className = 'obs-input';
+        obs.id = 'obs_' + item.id;
+        obs.placeholder = 'Observação, local específico ou prazo corretivo...';
+        top.appendChild(info);
+        top.appendChild(grp);
+        row.appendChild(top);
+        row.appendChild(obs);
+        card.appendChild(row);
+      });
+      container.appendChild(card);
+    });
+
+    function mudarAba(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function carregarCliente() {
+      const c = clientes[document.getElementById('sel-cliente').value];
+      document.getElementById('cli-nome').value = c.nome;
+      document.getElementById('cli-cnpj').value = c.cnpj;
+      document.getElementById('cli-gestor').value = c.gestor;
+      document.getElementById('cli-unid').value = c.unid;
+      calcularKPIs();
+    }
+
+    function recalcular() {
+      let c = 0, nc = 0;
+      blocos.forEach(b => b.itens.forEach(it => {
+        const sel = document.querySelector(`input[name="st_${it.id}"]:checked`);
+        const obs = document.getElementById('obs_' + it.id);
+        if (sel) {
+          if (sel.value === 'C') { c++; obs.classList.remove('nc-highlight'); }
+          else if (sel.value === 'NC') { nc++; obs.classList.add('nc-highlight'); }
+          else { obs.classList.remove('nc-highlight'); }
+        }
+      }));
+      const validos = c + nc;
+      const pct = validos > 0 ? Math.round((c / validos) * 100) : 0;
+      const elScore = document.getElementById('kpi-score');
+      elScore.textContent = pct + '%';
+      elScore.className = 'score-val ' + (validos === 0 ? '' : pct >= 90 ? 'ok' : pct >= 70 ? 'alert' : 'bad');
+      document.getElementById('kpi-c').textContent = c;
+      document.getElementById('kpi-nc').textContent = nc;
+    }
+
+    function calcularKPIs() {
+      const dias = parseFloat(document.getElementById('kpi-dias').value) || 1;
+      const unid = parseFloat(document.getElementById('cli-unid').value) || 1;
+      const rej = parseFloat(document.getElementById('kpi-rej').value) || 0;
+      const mtr = parseFloat(document.getElementById('kpi-rec-mtr').value) || 0;
+      const cdf = parseFloat(document.getElementById('kpi-rec-cdf').value) || 0;
+      const lr = document.getElementById('kpi-lr').value;
+
+      const pctDoc = mtr > 0 ? (cdf / mtr) * 100 : 100;
+      document.getElementById('res-kpi1').textContent = pctDoc.toFixed(1).replace('.', ',') + '%';
+      document.getElementById('box-kpi1').className = 'kpi-box ' + (pctDoc >= 100 ? 'ok' : 'warn');
+
+      const total = rej + mtr;
+      const pctDesvio = total > 0 ? (mtr / total) * 100 : 0;
+      const meses = dias / 22;
+      const mediaMes = meses > 0 ? mtr / meses : mtr;
+      document.getElementById('res-kpi2').textContent = pctDesvio.toFixed(2).replace('.', ',') + '%';
+      document.getElementById('txt-kpi2').textContent = `Média: ${mediaMes.toFixed(1).replace('.', ',')} kg/mês (Meta: >= 5,0%)`;
+      document.getElementById('box-kpi2').className = 'kpi-box ' + (pctDesvio >= 5 ? 'ok' : 'warn');
+
+      const volUnidDia = ((rej / dias) / 0.35) / unid;
+      const margem = ((120 - volUnidDia) / 120) * 100;
+      document.getElementById('res-kpi3').textContent = volUnidDia.toFixed(2).replace('.', ',') + ' L/dia';
+      document.getElementById('txt-kpi3').textContent = volUnidDia <= 120
+        ? `Pequeno Gerador (${margem.toFixed(1).replace('.', ',')}% abaixo de 120 L)`
+        : 'ATENÇÃO: Acima de 120 L/dia (Grande Gerador)';
+      document.getElementById('box-kpi3').className = 'kpi-box ' + (volUnidDia <= 120 ? 'ok' : 'bad');
+
+      document.getElementById('res-kpi4').textContent = lr.split(' (')[0];
+      document.getElementById('box-kpi4').className = 'kpi-box ' + (lr.startsWith('Pendente') ? 'bad' : 'ok');
+    }
+
+    function enviarWhatsAppVistoria() {
+      const cli = document.getElementById('cli-nome').value;
+      const data = document.getElementById('cli-data').value.split('-').reverse().join('/');
+      const score = document.getElementById('kpi-score').textContent;
+      const nc = document.getElementById('kpi-nc').textContent;
+      const pend = [];
+      blocos.forEach(b => b.itens.forEach(it => {
+        const sel = document.querySelector(`input[name="st_${it.id}"]:checked`);
+        if (sel && sel.value === 'NC') {
+          const obs = document.getElementById('obs_' + it.id).value;
+          pend.push(`• Item ${it.id} (${it.nome})${obs ? ': ' + obs : ''}`);
+        }
+      }));
+      let msg = `*VISTORIA PGRS — TOK AMBIENTAL*\n🏢 *Cliente:* ${cli}\n📅 *Data:* ${data}\n📊 *Conformidade:* ${score} (${nc} NC)\n`;
+      msg += pend.length > 0 ? `\n⚠️ *Pendências:*\n` + pend.join('\n') : `\n✅ Sem não conformidades.`;
+      window.open('https://wa.me' + encodeURIComponent(msg), '_blank');
+    }
+
+    function enviarWhatsAppKPI() {
+      const cli = document.getElementById('cli-nome').value;
+      const per = document.getElementById('kpi-periodo').value;
+      const k1 = document.getElementById('res-kpi1').textContent;
+      const k2 = document.getElementById('res-kpi2').textContent;
+      const k3 = document.getElementById('res-kpi3').textContent;
+      const par = document.getElementById('kpi-parecer').value;
+      const msg = `*RELATÓRIO KPIs PGRS — TOK AMBIENTAL*\n🏢 *Cliente:* ${cli}\n🗓️ *Período:* ${per}\n• *MTR × CDF:* ${k1}\n• *Desvio Aterro:* ${k2}\n• *Rejeitos/Unid.:* ${k3}\n📝 *Parecer:* ${par}`;
+      window.open('https://wa.me' + encodeURIComponent(msg), '_blank');
+    }
+
+    function limparChecklist() {
+      if (confirm('Limpar todas as marcações?')) {
+        document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        document.querySelectorAll('.obs-input').forEach(i => { i.value = ''; i.classList.remove('nc-highlight'); });
+        recalcular();
+      }
+    }
+
+
+        if (sel && sel.value === 'NC') {
+          const obs = document.getElementById('obs_' + it.id).value;
+          pend.push(`• Item ${it.id} (${it.nome})${obs ? ': ' + obs : ''}`);
+        }
+      }));
+      let msg = `*VISTORIA PGRS — TOK AMBIENTAL*\n🏢 *Cliente:* ${cli}\n📅 *Data:* ${data}\n📊 *Conformidade:* ${score} (${nc} NC)\n`;
+      msg += pend.length > 0 ? `\n⚠️ *Pendências:*\n` + pend.join('\n') : `\n✅ Sem não conformidades.`;
+      window.open('https://wa.me /?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function enviarWhatsAppKPI() {
+      const cli = document.getElementById('cli-nome').value;
+      const per = document.getElementById('kpi-periodo').value;
+      const k1 = document.getElementById('res-kpi1').textContent;
+      const k2 = document.getElementById('res-kpi2').textContent;
+      const k3 = document.getElementById('res-kpi3').textContent;
+      const par = document.getElementById('kpi-parecer').value;
+      const msg = `*RELATÓRIO KPIs PGRS — TOK AMBIENTAL*\n🏢 *Cliente:* ${cli}\n🗓️ *Período:* ${per}\n• *MTR × CDF:* ${k1}\n• *Desvio Aterro:* ${k2}\n• *Rejeitos/Unid.:* ${k3}\n📝 *Parecer:* ${par}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function limparChecklist() {
+      if (confirm('Limpar todas as marcações?')) {
+        document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        document.querySelectorAll('.obs-input').forEach(i => { i.value = ''; i.classList.remove('nc-highlight'); });
+        recalcular();
+      }
+    }
+
+    calcularKPIs();
+  </script>
+</body>
+</html>
+        
