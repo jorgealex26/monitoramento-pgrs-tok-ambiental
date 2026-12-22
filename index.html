@@ -381,37 +381,7 @@
       }));
       let msg = `*VISTORIA PGRS — TOK AMBIENTAL*\n🏢 *Cliente:* ${cli}\n📅 *Data:* ${data}\n📊 *Conformidade:* ${score} (${nc} NC)\n`;
       msg += pend.length > 0 ? `\n⚠️ *Pendências:*\n` + pend.join('\n') : `\n✅ Sem não conformidades.`;
-      window.open('https://wa.me' + encodeURIComponent(msg), '_blank');
-    }
-
-    function enviarWhatsAppKPI() {
-      const cli = document.getElementById('cli-nome').value;
-      const per = document.getElementById('kpi-periodo').value;
-      const k1 = document.getElementById('res-kpi1').textContent;
-      const k2 = document.getElementById('res-kpi2').textContent;
-      const k3 = document.getElementById('res-kpi3').textContent;
-      const par = document.getElementById('kpi-parecer').value;
-      const msg = `*RELATÓRIO KPIs PGRS — TOK AMBIENTAL*\n🏢 *Cliente:* ${cli}\n🗓️ *Período:* ${per}\n• *MTR × CDF:* ${k1}\n• *Desvio Aterro:* ${k2}\n• *Rejeitos/Unid.:* ${k3}\n📝 *Parecer:* ${par}`;
-      window.open('https://wa.me' + encodeURIComponent(msg), '_blank');
-    }
-
-    function limparChecklist() {
-      if (confirm('Limpar todas as marcações?')) {
-        document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
-        document.querySelectorAll('.obs-input').forEach(i => { i.value = ''; i.classList.remove('nc-highlight'); });
-        recalcular();
-      }
-    }
-
-
-        if (sel && sel.value === 'NC') {
-          const obs = document.getElementById('obs_' + it.id).value;
-          pend.push(`• Item ${it.id} (${it.nome})${obs ? ': ' + obs : ''}`);
-        }
-      }));
-      let msg = `*VISTORIA PGRS — TOK AMBIENTAL*\n🏢 *Cliente:* ${cli}\n📅 *Data:* ${data}\n📊 *Conformidade:* ${score} (${nc} NC)\n`;
-      msg += pend.length > 0 ? `\n⚠️ *Pendências:*\n` + pend.join('\n') : `\n✅ Sem não conformidades.`;
-      window.open('https://wa.me /?text=' + encodeURIComponent(msg), '_blank');
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
     }
 
     function enviarWhatsAppKPI() {
@@ -431,6 +401,7 @@
         document.querySelectorAll('.obs-input').forEach(i => { i.value = ''; i.classList.remove('nc-highlight'); });
         recalcular();
       }
+   
     }
 
     calcularKPIs();
